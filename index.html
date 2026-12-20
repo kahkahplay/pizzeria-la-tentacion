@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0d0d">
+<title>Carta · Pizzería La Tentación · Puerto Lumbreras</title><meta name="description" content="Carta digital de Pizzería La Tentación (Puerto Lumbreras, Murcia): pizzas, hamburguesas smash, entrantes y postres. Pide por teléfono o WhatsApp.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body>
+<div id="aviso" class="aviso" hidden></div>
+<header class="cab marco"><span class="sello s1">Calidad Premium<br>Ingredientes</span><span class="sello s2">El sabor<br>que te tienta</span>
+<h1 class="logo"><span class="sr">Pizzería </span><span class="cursiva">La Tentación</span>
+<svg class="pz" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="34" fill="#c82333"/><circle r="28" fill="#f2a03d"/><g stroke="#c82333" stroke-width="3"><line y1="-28" y2="28"/><line y1="-28" y2="28" transform="rotate(60)"/><line y1="-28" y2="28" transform="rotate(120)"/></g><circle cx="-10" cy="-12" r="4" fill="#c82333"/><circle cx="12" cy="-7" r="4" fill="#c82333"/><circle cx="-5" cy="14" r="4" fill="#c82333"/><circle cx="14" cy="13" r="3.4" fill="#c82333"/></svg>
+<span class="pizza">Pizza</span></h1>
+<p class="rating"><b>★ <span data-k="valoracion"></span></b> Google · <span data-k="resenas"></span> reseñas · Para llevar y a domicilio</p>
+<p id="estado" class="estado"></p><button class="btn btn-rojo grande" data-pedido>🍕 Hacer pedido</button></header>
+<nav class="filtros"><input id="q" type="search" placeholder="Buscar plato o ingrediente…" aria-label="Buscar en la carta"><div id="tabs" class="tabs"></div></nav>
+<main class="carta"><p class="extra" id="extra"></p><div id="lista"></div><p id="vacio" class="vacio" hidden>No hay platos que coincidan con tu búsqueda.</p></main>
+<section class="info marco"><h2>Horario y dirección</h2><p id="horario"></p><p id="direccion"></p><p>📞 <b id="tel"></b> · Acepta tarjeta</p><div class="fila"><a id="mapa" class="btn btn-borde" target="_blank" rel="noopener">📍 Cómo llegar</a><button class="btn btn-rojo" data-pedido>Hacer pedido</button></div></section>
+<footer><p>© Pizzería La Tentación · Puerto Lumbreras</p><p class="firma">Demo web · KK Digital Studio · v1.0.0</p></footer>
+<div class="barra"><button class="btn btn-rojo" data-pedido>🍕 Hacer pedido</button></div>
+<div id="modal" class="modal" hidden><div class="hoja" role="dialog" aria-modal="true" aria-labelledby="mt"><button class="cerrar" aria-label="Cerrar">×</button><h3 id="mt">¿Cómo quieres pedir?</h3><p>Para llevar o a domicilio</p><a id="opLlamar" class="btn btn-osc grande" data-llamar>📞 Llamar · <span data-k="telefono"></span></a><a id="opWa" class="btn btn-wa grande" data-wa target="_blank" rel="noopener">💬 Pedir por WhatsApp</a></div></div>
+<script src="app.js"></script></body></html>

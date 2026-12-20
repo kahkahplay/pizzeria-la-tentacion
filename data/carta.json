@@ -1,0 +1,417 @@
+{
+ "version": 1,
+ "local": {
+  "nombre": "Pizzería La Tentación",
+  "telefono": "621 18 85 39",
+  "whatsapp": "34621188539",
+  "direccion": "Calle Ntra. Sra. del Rosario, 7, 30890 Puerto Lumbreras, Murcia",
+  "horario": "Lunes cerrado · Martes a domingo de 19:00 a 00:00",
+  "apertura": 19,
+  "cierre": 24,
+  "diasCerrado": [
+   1
+  ],
+  "valoracion": "4,9",
+  "resenas": 101,
+  "aviso": "",
+  "extraMediana": 0.5,
+  "extraFamiliar": 1
+ },
+ "categorias": [
+  {
+   "id": "hamburguesas",
+   "t": "Hamburguesas",
+   "tipo": "simple",
+   "items": [
+    {
+     "n": "Clásica",
+     "p": 9.5,
+     "d": "Pan brioche, carne mix vacuno y cerdo, tomate, lechuga, queso edam, tiras de bacon, cebolla caramelizada y salsa burguer.",
+     "oculto": false
+    },
+    {
+     "n": "Crispy",
+     "p": 8.5,
+     "d": "Pan brioche, carne de pollo rebozado, lechuga, queso edam, tomate y salsa mayonesa.",
+     "oculto": false
+    },
+    {
+     "n": "Smash (Clásica)",
+     "p": 9,
+     "d": "Pan brioche, disco de carne de vacuno, lluvia de bacon crujiente, queso cheddar y salsa bacon.",
+     "oculto": false
+    },
+    {
+     "n": "Smash (La Tentación)",
+     "p": 11,
+     "d": "Pan brioche, disco de carne de vacuno, lluvia de bacon crujiente, cebolla crujiente, cebolla caramelizada, 2 aros de cebolla y salsa burguer.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "entrantes",
+   "t": "Entrantes",
+   "tipo": "simple",
+   "items": [
+    {
+     "n": "Gratinadas",
+     "p": 6.5,
+     "d": "Patatas con bacon, salsa ranchera y mozzarella gratinada.",
+     "oculto": false
+    },
+    {
+     "n": "Patatas chédar",
+     "p": 5,
+     "d": "Patatas fritas con cebolla crujiente y salsa chédar.",
+     "oculto": false
+    },
+    {
+     "n": "Patatas normales",
+     "p": 4,
+     "d": "",
+     "oculto": false
+    },
+    {
+     "n": "Patataskebab",
+     "p": 6,
+     "d": "",
+     "oculto": false
+    },
+    {
+     "n": "Pan de ajo",
+     "p": 7,
+     "d": "Mozzarella opcional.",
+     "oculto": false
+    },
+    {
+     "n": "Nuggets de pollo",
+     "p": 4,
+     "d": "",
+     "oculto": false
+    },
+    {
+     "n": "Aros de cebolla",
+     "p": 4,
+     "d": "",
+     "oculto": false
+    },
+    {
+     "n": "Alitas de pollo",
+     "p": 4,
+     "d": "",
+     "oculto": false
+    },
+    {
+     "n": "Alitas Picomés",
+     "p": 5.5,
+     "d": "Con salsa casera.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "clasicas",
+   "t": "Pizzas Clásicas",
+   "tipo": "pizza",
+   "items": [
+    {
+     "n": "Margarita",
+     "m": 8.5,
+     "f": 13,
+     "d": "Nuestra salsa de tomate, mozzarella, albahaca fresca y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "York",
+     "m": 9,
+     "f": 14,
+     "d": "Nuestra salsa de tomate, mozzarella, jamón York, olivas negras y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Barbacoa",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, carne picada, mozzarella, salsa BBQ y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Vegetariana",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, champiñones frescos, mozzarella, pimiento rojo, espárragos, alcachofas, maíz, olivas negras y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Hawaiana",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, jamón York, piña y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Reina",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, champiñones frescos, mozzarella, jamón York y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Marinera",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella, gambas, mejillones, ajo en polvo, perejil en polvo, olivas negras y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "4 Quesos",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, parmesano, roquefort, edam y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Pepperoni",
+     "m": 9,
+     "f": 14,
+     "d": "Nuestra salsa de tomate, mozzarella, pepperoni y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Atunera",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella, atún, olivas negras y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Mediterránea",
+     "m": 10,
+     "f": 15,
+     "d": "Tomate, queso, York, gambas y salsa de ajo y perejil.",
+     "oculto": false
+    },
+    {
+     "n": "Kebab",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, carne de kebab y salsa de yogur.",
+     "oculto": false
+    },
+    {
+     "n": "Frankfurt",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, salchichas Frankfurt troceadas, huevo y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Infierno",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, chorizo, guindillas y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Chiken",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nuestra salsa de tomate, mozzarella, pechuga de pollo, cebolla crujiente, salsa chédar y orégano.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "gourmet",
+   "t": "Pizzas Gourmet",
+   "tipo": "pizza",
+   "items": [
+    {
+     "n": "La Tentación",
+     "m": 12,
+     "f": 16,
+     "d": "Nuestra salsa de tomate, mozzarella, rúcula, jamón serrano, tomate cherry, parmesano, albahaca, orégano y aceite de oliva.",
+     "oculto": false
+    },
+    {
+     "n": "Cheriff",
+     "m": 13,
+     "f": 16,
+     "d": "Nuestra salsa de tomate, mozzarella, jamón cocido, burrata fresca y salsa pesto.",
+     "oculto": false
+    },
+    {
+     "n": "Julio César",
+     "m": 11,
+     "f": 16,
+     "d": "Nata, nuez moscada, mozzarella, pechuga de pollo, rúcula y salsa César.",
+     "oculto": false
+    },
+    {
+     "n": "Napolitana",
+     "m": 12,
+     "f": 16,
+     "d": "Nuestra salsa de tomate, mozzarella, anchoas frescas, tápena, olivas negras y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Sirenita",
+     "m": 12,
+     "f": 16,
+     "d": "Nuestra salsa de tomate, mozzarella, salmón ahumado, burrata fresca, eneldo y orégano.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "blancas",
+   "t": "Pizzas Blancas",
+   "tipo": "pizza",
+   "items": [
+    {
+     "n": "Carbonara",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nata, nuez moscada, champiñones frescos, mozzarella, bacon, cebolla y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Frozzen",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nata, nuez moscada, mozzarella, jamón York y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Diamante",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nata, nuez moscada, mozzarella, bacon, jamón York y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Pecado Cabral",
+     "m": 9.5,
+     "f": 14.5,
+     "d": "Nata, nuez moscada, mozzarella, rulo de cabra y roquefort.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "chef",
+   "t": "Creaciones del Chef",
+   "tipo": "pizza",
+   "items": [
+    {
+     "n": "Carlos",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella, jamón serrano, cherrys, ajo y perejil en polvo y aceite casero picante.",
+     "oculto": false
+    },
+    {
+     "n": "Winnie the Poo",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella, rulo de cabra, cebolla y miel.",
+     "oculto": false
+    },
+    {
+     "n": "Sobrasada",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella y sobrasada (opcional: queso de cabra, cebolla y miel).",
+     "oculto": false
+    },
+    {
+     "n": "Michelin",
+     "m": 10,
+     "f": 15,
+     "d": "Base de salsa cheddar, mozzarella, pepperoni, beicon, salsa de yogur y cebolla crujiente.",
+     "oculto": false
+    },
+    {
+     "n": "Dulzona",
+     "m": 10,
+     "f": 15,
+     "d": "Base de nata, nuez moscada, rulo de cabra, beicon, cebolla y miel.",
+     "oculto": false
+    },
+    {
+     "n": "Pata Negra",
+     "m": 10,
+     "f": 15,
+     "d": "Nuestra salsa de tomate, mozzarella, tomate en rodajas, jamón serrano, queso manchego, olivas negras y aceite de oliva.",
+     "oculto": false
+    },
+    {
+     "n": "Trufada",
+     "m": 13,
+     "f": 16.5,
+     "d": "Base de nata, nuez moscada, mozzarella, champiñones, cebolla fresca, salsa de trufa, cebolla caramelizada y aceite casero de trufa.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "calzone",
+   "t": "Pizzas Calzone",
+   "tipo": "simple",
+   "items": [
+    {
+     "n": "Boloñesa",
+     "p": 9.5,
+     "d": "Tamaño mediana. Nuestra salsa de tomate, boloñesa, mozzarella, parmesano, salsa picante y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "Diábola",
+     "p": 9.5,
+     "d": "Tamaño mediana. Salsa de tomate, pepperoni, guindillas troceadas, mozzarella y orégano.",
+     "oculto": false
+    },
+    {
+     "n": "De la huerta",
+     "p": 9.5,
+     "d": "Tamaño mediana. Salsa de tomate, espárragos, maíz, pimiento, alcachofas y orégano.",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  },
+  {
+   "id": "postres",
+   "t": "Postres",
+   "tipo": "simple",
+   "items": [
+    {
+     "n": "Pizza Nutella",
+     "p": 10,
+     "d": "Tamaño mediana.",
+     "oculto": false
+    },
+    {
+     "n": "Pizza Kinder",
+     "p": 10,
+     "d": "Tamaño mediana.",
+     "oculto": false
+    },
+    {
+     "n": "Gofres",
+     "p": 5,
+     "d": "De pistacho, Kinder, Lotus o Nutella (2 por ración).",
+     "oculto": false
+    }
+   ],
+   "oculto": false
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Panel de gestión · La Tentación</title><link rel="icon" href="../img/favicon.svg"><link rel="stylesheet" href="panel.css"></head><body>
+<header><b>La Tentación</b> · Panel de gestión <button id="salir" hidden>Salir</button></header>
+<section id="login" class="caja"><h1>Acceso del negocio</h1><form id="fl"><label>Usuario<input id="u" autocomplete="username" required></label><label>Contraseña<input id="pw" type="password" autocomplete="current-password" required></label><button class="pri">Entrar</button><p id="err" class="err"></p></form></section>
+<main id="ed" hidden>
+<div class="acc"><button id="guardar" class="pri">💾 Guardar cambios</button><a href="../" target="_blank">Ver carta ↗</a><span id="msg"></span></div>
+<section class="caja"><h2>Información del local</h2><div id="local" class="grid"></div></section>
+<section class="caja"><h2>Carta</h2><div id="cats"></div><button id="addCat">+ Añadir categoría</button></section>
+<section class="caja"><h2>Zona peligrosa</h2><button id="restaurar" class="peligro">↺ Restaurar carta inicial</button></section>
+<p class="firma">KK Digital Studio · v1.0.0</p></main><script src="panel.js"></script></body></html>
