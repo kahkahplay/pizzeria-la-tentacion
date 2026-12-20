@@ -1,10 +1,162 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Panel de gestión · La Tentación</title><link rel="icon" href="../img/favicon.svg"><link rel="stylesheet" href="panel.css"></head><body>
-<header><b>La Tentación</b> · Panel de gestión <button id="salir" hidden>Salir</button></header>
-<section id="login" class="caja"><h1>Acceso del negocio</h1><form id="fl"><label>Usuario<input id="u" autocomplete="username" required></label><label>Contraseña<input id="pw" type="password" autocomplete="current-password" required></label><button class="pri">Entrar</button><p id="err" class="err"></p></form></section>
-<main id="ed" hidden>
-<div class="acc"><button id="guardar" class="pri">💾 Guardar cambios</button><a href="../" target="_blank">Ver carta ↗</a><span id="msg"></span></div>
-<section class="caja"><h2>Información del local</h2><div id="local" class="grid"></div></section>
-<section class="caja"><h2>Carta</h2><div id="cats"></div><button id="addCat">+ Añadir categoría</button></section>
-<section class="caja"><h2>Zona peligrosa</h2><button id="restaurar" class="peligro">↺ Restaurar carta inicial</button></section>
-<p class="firma">KK Digital Studio · v1.0.0</p></main><script src="panel.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de gestión · Pizzería La Tentación</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><b>La Tentación</b> <span>· Panel de gestión</span></div>
+      <div class="top-acc">
+        <a href="../" target="_blank" rel="noopener" class="lnk">Ver carta ↗</a>
+        <button id="salir" type="button" hidden>Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="login" class="caja login-caja">
+    <h1>Acceso del negocio</h1>
+    <form id="fl">
+      <label>Usuario<input id="u" autocomplete="username" required></label>
+      <label>Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="pri" type="submit">Entrar</button>
+      <p id="err" class="err"></p>
+    </form>
+  </section>
+
+  <main id="ed" hidden>
+    <div class="sticky-bar">
+      <nav class="nav-tabs" aria-label="Secciones del panel">
+        <button type="button" class="ntab on" data-tab="carta">🍕 Carta</button>
+        <button type="button" class="ntab" data-tab="local">🏪 Información local</button>
+        <button type="button" class="ntab" data-tab="func">⚙️ Funcionalidades</button>
+        <button type="button" class="ntab" data-tab="guardados">💾 Guardados</button>
+      </nav>
+      <div class="acc">
+        <button id="guardar" type="button" class="pri">💾 Guardar cambios</button>
+        <span id="msg" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 1: CARTA -->
+    <section id="tab-carta" class="tab-panel">
+      <div class="caja">
+        <div class="carta-tools">
+          <input id="buscadorPanel" type="search" placeholder="Buscar plato o categoría…" aria-label="Buscar plato en el panel">
+          <div class="row">
+            <button id="plegarTodas" type="button">Plegar todas</button>
+            <button id="desplegarTodas" type="button">Desplegar todas</button>
+            <button id="addCat" type="button" class="sec">+ Añadir categoría</button>
+          </div>
+        </div>
+        <div id="cats"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: INFORMACIÓN LOCAL + CERRADO HOY + QR -->
+    <section id="tab-local" class="tab-panel" hidden>
+      <div class="caja caja-cerrado">
+        <h2>Cerrado hoy / Vacaciones</h2>
+        <p class="ayuda">Al activarlo, la web muestra estado <b>Cerrado</b>, un aviso destacado arriba y un aviso en «Hacer pedido», sin tocar tu horario habitual.</p>
+        <label class="switch-row">
+          <input id="chkCerradoHoy" type="checkbox">
+          <span class="switch-ui"></span>
+          <span class="switch-txt">Activar modo «Cerrado hoy / Vacaciones»</span>
+        </label>
+        <label>Mensaje opcional de cierre
+          <input id="txtMensajeCerrado" type="text" placeholder="Ej. Cerrado hoy por festivo. ¡Volvemos mañana!">
+        </label>
+      </div>
+
+      <div class="caja">
+        <h2>Datos del local y horario habitual</h2>
+        <div id="local" class="grid"></div>
+      </div>
+
+      <div class="caja">
+        <h2>Código QR de la carta</h2>
+        <p class="ayuda">Imprime este cartel o comparte el enlace para que tus clientes abran la carta digital directamente desde el móvil.</p>
+        <div class="qr-box">
+          <div class="qr-canvas-wrap">
+            <canvas id="qrPreview" width="220" height="220" aria-label="Código QR de la carta pública"></canvas>
+          </div>
+          <div class="qr-info">
+            <p class="qr-url-label">Enlace de la carta pública:</p>
+            <code id="qrUrl" class="qr-url"></code>
+            <div class="qr-btns">
+              <button id="btnCopiarQr" type="button" class="sec">📋 Copiar enlace</button>
+              <button id="btnDescargarJpg" type="button" class="pri">🖼️ Descargar JPG</button>
+              <button id="btnDescargarPdf" type="button" class="pri">📄 Descargar PDF</button>
+            </div>
+            <p id="qrMsg" class="qr-msg" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: FUNCIONALIDADES / PREFERENCIAS -->
+    <section id="tab-func" class="tab-panel" hidden>
+      <div class="caja">
+        <h2>Preferencias de la carta pública</h2>
+        <label class="switch-row">
+          <input id="chkDesplegables" type="checkbox">
+          <span class="switch-ui"></span>
+          <span class="switch-txt">Categorías desplegables en la carta pública (acordeón)</span>
+        </label>
+        <p class="ayuda">Cuando está activo, las categorías se pliegan y despliegan al tocarlas. Si está desactivado, se muestran todas abiertas.</p>
+      </div>
+
+      <div class="caja">
+        <h2>Etiquetas rápidas</h2>
+        <p class="ayuda">Crea o edita etiquetas para destacar platos (ej. Recomendada, Oferta, Picante) y asignarlas desde la pestaña <b>Carta</b>.</p>
+        <div id="listaEtiquetas" class="et-list"></div>
+        <div class="et-add row">
+          <input id="nuevaEtNombre" type="text" placeholder="Nombre de nueva etiqueta…" maxlength="32">
+          <input id="nuevaEtColor" type="color" value="#e8772e" aria-label="Color de etiqueta" class="color-in">
+          <button id="btnAddEt" type="button" class="sec">+ Añadir etiqueta</button>
+        </div>
+      </div>
+
+      <div class="caja">
+        <h2>Categorías automáticas por etiqueta</h2>
+        <p class="ayuda">Crea una categoría que reúne automáticamente todos los platos visibles que tengan una etiqueta concreta (ej. <i>Ofertas</i> o <i>Más vendidas</i>). Aparecerá también en la barra superior de la carta y podrás moverla con ↑↓.</p>
+        <div class="auto-add row">
+          <input id="autoNombre" type="text" placeholder="Nombre de la categoría (ej. Ofertas)" maxlength="40">
+          <select id="autoEtiqueta" aria-label="Etiqueta vinculada"></select>
+          <button id="btnAddAuto" type="button" class="pri">+ Añadir categoría automática</button>
+        </div>
+        <div id="listaAutos" class="auto-list"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: GUARDADOS -->
+    <section id="tab-guardados" class="tab-panel" hidden>
+      <div class="caja">
+        <h2>Guardar copia de la carta</h2>
+        <p class="ayuda">Guarda una copia del estado actual con nombre y fecha para poder volver atrás cuando quieras.</p>
+        <div class="row">
+          <input id="nombreGuardado" type="text" placeholder="Ej. Carta antes de oferta de verano" maxlength="80">
+          <button id="btnCrearGuardado" type="button" class="pri">💾 Guardar copia</button>
+        </div>
+      </div>
+
+      <div class="caja">
+        <h2>Copias guardadas</h2>
+        <p class="ayuda">La copia <b>«Carta original»</b> está protegida para que siempre puedas recuperar la carta base.</p>
+        <div id="listaGuardados" class="guard-list"></div>
+      </div>
+    </section>
+
+    <p class="firma">KK Digital Studio · v1.1.0</p>
+  </main>
+
+  <script src="qrcode.min.js"></script>
+  <script src="pdf-qr.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
