@@ -219,9 +219,11 @@ button.agotado-on { background: #6b1a22; border-color: #e04655; color: #ffe0e0; 
   border-top: 1px dashed #443b36;
   padding: 10px 0;
   display: grid;
-  grid-template-columns: 1fr 84px 84px;
+  grid-template-columns: minmax(0, 1fr) 72px 72px;
   gap: 6px;
 }
+.it input, .it textarea, .cat-top input, .cat-top select { min-width: 0; max-width: 100%; }
+@media (min-width: 520px) { .it { grid-template-columns: minmax(0, 1fr) 86px 86px; } }
 .it.oc { opacity: .48; }
 .it.agotado { background: rgba(107, 26, 34, .18); padding: 10px 8px; border-radius: 8px; }
 .it textarea { grid-column: 1 / -1; }
