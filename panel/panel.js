@@ -4,15 +4,25 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const tok = () => sessionStorage.getItem("tk");
+const tok = () => localStorage.getItem("tk") || sessionStorage.getItem("tk");
 
 const ETIQUETAS_DEF = [
   { id: "recomendada", nombre: "Recomendada", color: "#e8772e" },
   { id: "oferta", nombre: "Oferta", color: "#c82333" },
-  { id: "mas-vendidas", nombre: "Más vendidas", color: "#d49b1a" },
+  { id: "mas-vendidas", nombre: "Más vendidas", color: "#eab308" },
   { id: "novedad", nombre: "Novedad", color: "#2b8a57" },
   { id: "picante", nombre: "Picante", color: "#d9381e" },
   { id: "vegetariana", nombre: "Vegetariana", color: "#3d9970" }
+];
+
+const DIAS_NOMBRES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const DIAS_ORDEN = [1, 2, 3, 4, 5, 6, 0];
+
+const REDES_CAMPOS = [
+  ["instagram", "Instagram (URL completa)", "https://www.instagram.com/pizzerialatentacion_/"],
+  ["facebook", "Facebook (URL completa)", "https://www.facebook.com/..."],
+  ["tiktok", "TikTok (URL completa)", "https://www.tiktok.com/@..."],
+  ["web", "Otra web / enlace", "https://..."]
 ];
 
 const LF = [
@@ -20,9 +30,6 @@ const LF = [
   ["telefono", "Teléfono"],
   ["whatsapp", "WhatsApp (con prefijo, ej. 34621188539)"],
   ["direccion", "Dirección"],
-  ["horario", "Horario habitual (texto)"],
-  ["apertura", "Hora apertura (0-24)", "number"],
-  ["cierre", "Hora cierre (24 = medianoche)", "number"],
   ["valoracion", "Valoración Google"],
   ["resenas", "Nº reseñas", "number"],
   ["extraMediana", "Extra por ingrediente · mediana (€)", "number"],
@@ -36,12 +43,102 @@ let tabActiva = "carta";
 let abiertasPanel = new Set();
 let filtroPanel = "";
 
+function esColorClaro(hex) {
+  const m = String(hex || "").trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const lin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return lum > 0.34;
+}
+
+function construirHorariosDesdeLegacy(L) {
+  const cerr = Array.isArray(L.diasCerrado) ? L.diasCerrado : [1];
+  const ap = String(L.apertura ?? 19).padStart(2, "0") + ":00";
+  const ciVal = Number(L.cierre ?? 24);
+  const ci = (ciVal === 24 || ciVal === 0) ? "00:00" : String(ciVal).padStart(2, "0") + ":00";
+  const out = {};
+  for (const d of DIAS_ORDEN) {
+    out[String(d)] = cerr.includes(d)
+      ? { cerrado: true, tramos: [] }
+      : { cerrado: false, tramos: [{ desde: ap, hasta: ci }] };
+  }
+  return out;
+}
+
+function formatearTramos(tramos) {
+  return (tramos || [])
+    .filter(t => t && t.desde && t.hasta)
+    .map(t => "de " + t.desde + " a " + t.hasta)
+    .join(" y ");
+}
+
+function resumenHorarios(hs) {
+  if (!hs || typeof hs !== "object") return "";
+  const grupos = [];
+  for (const d of DIAS_ORDEN) {
+    const cfg = hs[String(d)] || { cerrado: true, tramos: [] };
+    const clave = cfg.cerrado || !cfg.tramos || !cfg.tramos.length
+      ? "cerrado"
+      : formatearTramos(cfg.tramos);
+    const ult = grupos[grupos.length - 1];
+    if (ult && ult.clave === clave) {
+      ult.dias.push(d);
+    } else {
+      grupos.push({ dias: [d], clave });
+    }
+  }
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  return grupos.map(g => {
+    const dTxt = g.dias.length === 1
+      ? DIAS_NOMBRES[g.dias[0]]
+      : g.dias.length === 2
+        ? DIAS_NOMBRES[g.dias[0]] + " y " + DIAS_NOMBRES[g.dias[1]]
+        : DIAS_NOMBRES[g.dias[0]] + " a " + DIAS_NOMBRES[g.dias[g.dias.length - 1]];
+    return cap(dTxt) + " " + g.clave;
+  }).join(" · ");
+}
+
+function sincronizarHorarioResumen() {
+  const txt = resumenHorarios(D.local.horariosSemana);
+  D.local.horario = txt;
+  const cerrados = [];
+  for (const d of DIAS_ORDEN) {
+    const cfg = D.local.horariosSemana[String(d)];
+    if (!cfg || cfg.cerrado || !cfg.tramos || !cfg.tramos.length) cerrados.push(d);
+  }
+  D.local.diasCerrado = cerrados;
+  const el = $("#horResumen");
+  if (el) el.textContent = txt;
+}
+
+function resolverImgPreview(url) {
+  const s = String(url || "").trim();
+  if (!s) return "";
+  if (/^(https?:|data:|/)/i.test(s)) return s;
+  return "../" + s;
+}
+
 function normalizar(d) {
   d = d || {};
-  d.version = 2;
+  d.version = 3;
   d.local = Object.assign({ cerradoHoy: false, mensajeCerrado: "" }, d.local || {});
+  d.local.redes = Object.assign({ instagram: "", facebook: "", tiktok: "", web: "" }, d.local.redes || {});
+  if (!d.local.horariosSemana || typeof d.local.horariosSemana !== "object") {
+    d.local.horariosSemana = construirHorariosDesdeLegacy(d.local);
+  }
   d.preferencias = Object.assign({ categoriasDesplegables: false }, d.preferencias || {});
   if (!Array.isArray(d.etiquetas)) d.etiquetas = ETIQUETAS_DEF.map(x => ({ ...x }));
+  d.banners = (Array.isArray(d.banners) ? d.banners : []).map((b, idx) => ({
+    id: b.id || ("banner-" + idx),
+    img: String(b.img || ""),
+    alt: String(b.alt || ""),
+    categoriaId: String(b.categoriaId || ""),
+    activo: b.activo !== false
+  }));
   d.categorias = (Array.isArray(d.categorias) ? d.categorias : []).map(c => ({
     ...c,
     oculto: !!c.oculto,
@@ -49,7 +146,8 @@ function normalizar(d) {
       ...i,
       oculto: !!i.oculto,
       agotadoHoy: !!i.agotadoHoy,
-      etiquetas: Array.isArray(i.etiquetas) ? i.etiquetas : []
+      etiquetas: Array.isArray(i.etiquetas) ? i.etiquetas : [],
+      foto: String(i.foto || "")
     }))
   }));
   return d;
@@ -84,13 +182,141 @@ function contarPlatosEtiqueta(eid) {
   return n;
 }
 
+// --- COMPRESIÓN Y SUBIDA DE IMÁGENES ---
+function comprimirImagen(file, maxAncho, calidad) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("El archivo no es una imagen válida."));
+      img.onload = () => {
+        const escala = img.width > maxAncho ? (maxAncho / img.width) : 1;
+        const w = Math.max(1, Math.round(img.width * escala));
+        const h = Math.max(1, Math.round(img.height * escala));
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", calidad));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function subirImagenOptimizada(file, maxAncho, calidad) {
+  msg("Optimizando y subiendo imagen…", true);
+  const dataUrl = await comprimirImagen(file, maxAncho, calidad);
+  try {
+    const r = await fetch(API + "/api/media", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok() },
+      body: JSON.stringify({ dataUrl })
+    });
+    const j = await r.json();
+    if (r.status === 401) { salir(); $("#err").textContent = j.error; return null; }
+    if (r.ok && j.url) {
+      msg("Imagen subida (pulsa Guardar cambios)", false);
+      return j.url;
+    }
+  } catch (e) {}
+  msg("Imagen preparada en local (pulsa Guardar cambios)", false);
+  return dataUrl;
+}
+
+// --- RENDERS ---
+function renderHorarios() {
+  const hs = D.local.horariosSemana;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  $("#horariosEditor").innerHTML = DIAS_ORDEN.map(d => {
+    const key = String(d);
+    const cfg = hs[key] || { cerrado: true, tramos: [] };
+    const modo = cfg.cerrado ? "cerrado" : (cfg.tramos.length >= 2 ? "partido" : "unico");
+    const t1 = cfg.tramos[0] || { desde: "19:00", hasta: "00:00" };
+    const t2 = cfg.tramos[1] || { desde: "19:30", hasta: "00:00" };
+
+    let tramosHtml = "";
+    if (modo === "unico") {
+      tramosHtml = '<div class="hor-tramos">' +
+        '<span class="hor-tramo">De <input type="time" data-hor-dia="' + key + '" data-hor-tr="0" data-hor-f="desde" value="' + esc(t1.desde) + '"> a <input type="time" data-hor-dia="' + key + '" data-hor-tr="0" data-hor-f="hasta" value="' + esc(t1.hasta) + '"></span>' +
+      "</div>";
+    } else if (modo === "partido") {
+      tramosHtml = '<div class="hor-tramos">' +
+        '<span class="hor-tramo">Mediodía: <input type="time" data-hor-dia="' + key + '" data-hor-tr="0" data-hor-f="desde" value="' + esc(t1.desde) + '"> a <input type="time" data-hor-dia="' + key + '" data-hor-tr="0" data-hor-f="hasta" value="' + esc(t1.hasta) + '"></span>' +
+        '<span class="hor-tramo">Noche: <input type="time" data-hor-dia="' + key + '" data-hor-tr="1" data-hor-f="desde" value="' + esc(t2.desde) + '"> a <input type="time" data-hor-dia="' + key + '" data-hor-tr="1" data-hor-f="hasta" value="' + esc(t2.hasta) + '"></span>' +
+      "</div>";
+    }
+
+    return '<div class="hor-row">' +
+      '<div class="hor-top">' +
+        '<span class="hor-dia">' + cap(DIAS_NOMBRES[d]) + '</span>' +
+        '<select aria-label="Tipo de horario para ' + DIAS_NOMBRES[d] + '" data-hor-modo="' + key + '">' +
+          '<option value="cerrado"' + (modo === "cerrado" ? " selected" : "") + '>Cerrado</option>' +
+          '<option value="unico"' + (modo === "unico" ? " selected" : "") + '>Turno único</option>' +
+          '<option value="partido"' + (modo === "partido" ? " selected" : "") + '>Turno partido (mediodía/noche)</option>' +
+        "</select>" +
+      "</div>" +
+      tramosHtml +
+    "</div>";
+  }).join("");
+  sincronizarHorarioResumen();
+}
+
+function renderRedes() {
+  const redes = D.local.redes || {};
+  $("#redesEditor").innerHTML = REDES_CAMPOS.map(([k, lbl, ph]) =>
+    '<label>' + lbl + '<input type="url" data-red="' + k + '" placeholder="' + esc(ph) + '" value="' + esc(redes[k] || "") + '"></label>'
+  ).join("");
+}
+
 function renderLocal() {
   $("#chkCerradoHoy").checked = !!D.local.cerradoHoy;
   $("#txtMensajeCerrado").value = D.local.mensajeCerrado || "";
+  renderHorarios();
+  renderRedes();
   $("#local").innerHTML = LF.map(([k, l, t]) =>
     '<label>' + l + '<input data-l="' + k + '" type="' + (t || "text") + '" step="0.01" value="' + esc(D.local[k]) + '"></label>'
   ).join("");
   $("#qrUrl").textContent = PUBLIC_URL;
+}
+
+function renderBanners() {
+  const total = D.banners.length;
+  const catOpts = '<option value="">Ninguna (solo informativo)</option>' +
+    D.categorias.map(c => '<option value="' + esc(c.id) + '">' + esc(c.t) + "</option>").join("");
+
+  if (!total) {
+    $("#listaBanners").innerHTML = '<p class="ayuda" style="margin:4px 0">No hay banners añadidos. La sección superior permanecerá oculta en la carta.</p>';
+    return;
+  }
+
+  $("#listaBanners").innerHTML = D.banners.map((b, bi) => {
+    const prevSrc = resolverImgPreview(b.img);
+    const catSelect = '<select aria-label="Categoría destino" data-b-idx="' + bi + '" data-b-f="categoriaId">' +
+      catOpts.replace('value="' + esc(b.categoriaId) + '"', 'value="' + esc(b.categoriaId) + '" selected') +
+    "</select>";
+
+    return '<div class="banner-card' + (!b.activo ? " inactivo" : "") + '">' +
+      '<div class="banner-prev-wrap">' +
+        (prevSrc ? '<img src="' + esc(prevSrc) + '" alt="' + esc(b.alt || "Vista previa") + '">' : '<span>Sin imagen todavía</span>') +
+      "</div>" +
+      '<div class="banner-fields">' +
+        '<label>Ruta o URL de la imagen<input type="text" data-b-idx="' + bi + '" data-b-f="img" placeholder="img/banners/... o https://..." value="' + esc(b.img) + '"></label>' +
+        '<label>Categoría destino al tocar' + catSelect + "</label>" +
+        '<label>Texto alternativo (accesibilidad)<input type="text" data-b-idx="' + bi + '" data-b-f="alt" placeholder="Ej. Nuevas hamburguesas smash" value="' + esc(b.alt) + '"></label>' +
+      "</div>" +
+      '<div class="banner-acc">' +
+        '<label class="btn-file sec mini">📷 Subir imagen<input type="file" accept="image/*" data-b-upload="' + bi + '"></label>' +
+        '<button type="button" class="mini" data-a="togBanner" data-b="' + bi + '">' + (b.activo ? "✓ Activo (desactivar)" : "Inactivo (activar)") + "</button>" +
+        '<button type="button" class="mini" data-a="upBanner" data-b="' + bi + '"' + (bi === 0 ? " disabled" : "") + ' title="Subir">↑</button>' +
+        '<button type="button" class="mini" data-a="dnBanner" data-b="' + bi + '"' + (bi === total - 1 ? " disabled" : "") + ' title="Bajar">↓</button>' +
+        '<button type="button" class="mini peligro" data-a="delBanner" data-b="' + bi + '">Borrar</button>' +
+      "</div>" +
+    "</div>";
+  }).join("");
 }
 
 function renderCarta() {
@@ -136,21 +362,31 @@ function renderCarta() {
     } else {
       const itemsHtml = itemsFiltrados.map(({ item: i, ii }) => {
         const preciosHtml = c.tipo === "pizza"
-          ? '<input aria-label="Precio mediana" class="pm" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="m" value="' + (i.m ?? "") + '">' +
-            '<input aria-label="Precio familiar" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="f" value="' + (i.f ?? "") + '">'
-          : '<input aria-label="Precio" class="pm" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="p" value="' + (i.p ?? "") + '"><span></span>';
+          ? '<input aria-label="Precio mediana" placeholder="Consultar" class="pm" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="m" value="' + (i.m ?? "") + '">' +
+            '<input aria-label="Precio familiar" placeholder="Consultar" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="f" value="' + (i.f ?? "") + '">'
+          : '<input aria-label="Precio" placeholder="Consultar" class="pm" type="number" step="0.01" data-c="' + ci + '" data-i="' + ii + '" data-f="p" value="' + (i.p ?? "") + '"><span></span>';
 
         const tagsHtml = D.etiquetas.map(et => {
           const on = (i.etiquetas || []).includes(et.id);
-          return '<label class="tag-chk' + (on ? " on" : "") + '" style="--tc:' + esc(et.color) + '">' +
+          const clara = esColorClaro(et.color) ? " tag-clara" : "";
+          return '<label class="tag-chk' + (on ? " on" : "") + clara + '" style="--tc:' + esc(et.color) + '">' +
             '<input type="checkbox" data-tag-c="' + ci + '" data-tag-i="' + ii + '" data-tag-id="' + esc(et.id) + '"' + (on ? " checked" : "") + ">" +
             esc(et.nombre) + "</label>";
         }).join("");
+
+        const fotoPrev = resolverImgPreview(i.foto);
+        const fotoHtml = '<div class="it-foto">' +
+          (fotoPrev ? '<img class="it-foto-thumb" src="' + esc(fotoPrev) + '" alt="Foto">' : "") +
+          '<label class="btn-file sec mini">📷 ' + (fotoPrev ? "Cambiar foto" : "Subir foto") + '<input type="file" accept="image/*" data-it-upload-c="' + ci + '" data-it-upload-i="' + ii + '"></label>' +
+          '<input class="it-foto-url" type="text" aria-label="URL de foto del plato" placeholder="Foto opcional (URL o subir archivo)" data-c="' + ci + '" data-i="' + ii + '" data-f="foto" value="' + esc(i.foto || "") + '">' +
+          (fotoPrev ? '<button type="button" class="mini peligro" data-a="delFotoIt" data-c="' + ci + '" data-i="' + ii + '">Quitar foto</button>' : "") +
+        "</div>";
 
         return '<div class="it' + (i.oculto ? " oc" : "") + (i.agotadoHoy ? " agotado" : "") + '">' +
           '<input aria-label="Nombre plato" data-c="' + ci + '" data-i="' + ii + '" data-f="n" value="' + esc(i.n) + '">' +
           preciosHtml +
           '<textarea aria-label="Descripción" data-c="' + ci + '" data-i="' + ii + '" data-f="d">' + esc(i.d) + "</textarea>" +
+          fotoHtml +
           '<div class="it-tags">' + tagsHtml + "</div>" +
           '<div class="it-acc">' +
             '<button type="button" class="mini' + (i.agotadoHoy ? " agotado-on" : "") + '" data-a="agotIt" data-c="' + ci + '" data-i="' + ii + '">' + (i.agotadoHoy ? "✕ Agotado hoy" : "Agotado hoy") + "</button>" +
@@ -172,14 +408,16 @@ function renderCarta() {
 function renderFunc() {
   $("#chkDesplegables").checked = !!(D.preferencias && D.preferencias.categoriasDesplegables);
 
-  $("#listaEtiquetas").innerHTML = D.etiquetas.map((et, idx) =>
-    '<div class="et-row">' +
+  $("#listaEtiquetas").innerHTML = D.etiquetas.map((et, idx) => {
+    const col = et.color || "#e8772e";
+    const clara = esColorClaro(col) ? " tag-clara" : "";
+    return '<div class="et-row">' +
       '<input type="text" aria-label="Nombre etiqueta" data-et-idx="' + idx + '" data-et-f="nombre" value="' + esc(et.nombre) + '" maxlength="32">' +
-      '<input type="color" aria-label="Color etiqueta" class="color-in" data-et-idx="' + idx + '" data-et-f="color" value="' + esc(et.color || "#e8772e") + '">' +
-      '<span class="et-preview" style="background:' + esc(et.color || "#e8772e") + '">' + esc(et.nombre) + "</span>" +
+      '<input type="color" aria-label="Color etiqueta" class="color-in" data-et-idx="' + idx + '" data-et-f="color" value="' + esc(col) + '">' +
+      '<span class="et-preview' + clara + '" style="background:' + esc(col) + '">' + esc(et.nombre) + "</span>" +
       '<button type="button" class="mini peligro" data-a="delEt" data-et-idx="' + idx + '">Borrar</button>' +
-    "</div>"
-  ).join("");
+    "</div>";
+  }).join("");
 
   $("#autoEtiqueta").innerHTML = D.etiquetas.map(et =>
     '<option value="' + esc(et.id) + '">' + esc(et.nombre) + "</option>"
@@ -222,6 +460,7 @@ function renderGuardados() {
 
 function renderTodo() {
   renderLocal();
+  renderBanners();
   renderCarta();
   renderFunc();
   renderGuardados();
@@ -250,11 +489,9 @@ async function generarCanvasCartelQr() {
   cv.height = H;
   const ctx = cv.getContext("2d");
 
-  // Fondo pizarra oscura
   ctx.fillStyle = "#111111";
   ctx.fillRect(0, 0, W, H);
 
-  // Marco doble rojo y naranja
   ctx.strokeStyle = "#c82333";
   ctx.lineWidth = 8;
   ctx.strokeRect(36, 36, W - 72, H - 72);
@@ -262,7 +499,6 @@ async function generarCanvasCartelQr() {
   ctx.lineWidth = 3;
   ctx.strokeRect(54, 54, W - 108, H - 108);
 
-  // Título del local
   const nombre = (D && D.local && D.local.nombre) ? D.local.nombre : "Pizzería La Tentación";
   ctx.fillStyle = "#e8772e";
   ctx.font = "700 62px Georgia, serif";
@@ -277,7 +513,6 @@ async function generarCanvasCartelQr() {
   ctx.font = "400 26px Inter, Arial, sans-serif";
   ctx.fillText("Pizzas · Hamburguesas · Entrantes · Postres", W / 2, 290);
 
-  // Caja blanca para QR
   const qrSize = 620;
   const boxPad = 36;
   const boxSize = qrSize + boxPad * 2;
@@ -294,7 +529,6 @@ async function generarCanvasCartelQr() {
   });
   ctx.drawImage(qrCv, bx + boxPad, by + boxPad, qrSize, qrSize);
 
-  // Pie del cartel con URL y teléfono
   ctx.fillStyle = "#f6f1ea";
   ctx.font = "600 26px Inter, Arial, sans-serif";
   ctx.fillText(PUBLIC_URL.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 1110);
@@ -383,6 +617,36 @@ document.addEventListener("input", e => {
     marcarPendiente();
     return;
   }
+  if (t.dataset.red != null) {
+    D.local.redes = D.local.redes || {};
+    D.local.redes[t.dataset.red] = t.value.trim();
+    marcarPendiente();
+    return;
+  }
+  if (t.dataset.horDia != null) {
+    const key = t.dataset.horDia;
+    const trIdx = Number(t.dataset.horTr);
+    const f = t.dataset.horF;
+    const cfg = D.local.horariosSemana[key];
+    if (cfg && cfg.tramos[trIdx]) {
+      cfg.tramos[trIdx][f] = t.value;
+      sincronizarHorarioResumen();
+      marcarPendiente();
+    }
+    return;
+  }
+  if (t.dataset.bIdx != null) {
+    const bi = Number(t.dataset.bIdx);
+    const f = t.dataset.bF;
+    D.banners[bi][f] = t.value;
+    if (f === "img") {
+      const wrap = t.closest(".banner-card")?.querySelector(".banner-prev-wrap");
+      const src = resolverImgPreview(t.value);
+      if (wrap) wrap.innerHTML = src ? '<img src="' + esc(src) + '" alt="Vista previa">' : "<span>Sin imagen todavía</span>";
+    }
+    marcarPendiente();
+    return;
+  }
   if (t.dataset.etIdx != null) {
     const idx = Number(t.dataset.etIdx);
     D.etiquetas[idx][t.dataset.etF] = t.value;
@@ -390,6 +654,7 @@ document.addEventListener("input", e => {
     if (prev) {
       prev.textContent = D.etiquetas[idx].nombre;
       prev.style.background = D.etiquetas[idx].color;
+      prev.classList.toggle("tag-clara", esColorClaro(D.etiquetas[idx].color));
     }
     marcarPendiente();
     return;
@@ -410,12 +675,13 @@ document.addEventListener("input", e => {
     if (t.dataset.f === "tipo" || t.dataset.f === "etiquetaId") {
       renderCarta();
       renderFunc();
+      renderBanners();
     }
   }
   marcarPendiente();
 });
 
-document.addEventListener("change", e => {
+document.addEventListener("change", async e => {
   const t = e.target;
   if (t.id === "chkCerradoHoy") {
     D.local.cerradoHoy = t.checked;
@@ -424,6 +690,58 @@ document.addEventListener("change", e => {
   }
   if (t.id === "chkDesplegables") {
     D.preferencias.categoriasDesplegables = t.checked;
+    marcarPendiente();
+    return;
+  }
+  if (t.dataset.horModo != null) {
+    const key = t.dataset.horModo;
+    const modo = t.value;
+    if (modo === "cerrado") {
+      D.local.horariosSemana[key] = { cerrado: true, tramos: [] };
+    } else if (modo === "unico") {
+      const prev = D.local.horariosSemana[key]?.tramos?.[0] || { desde: "19:00", hasta: "00:00" };
+      D.local.horariosSemana[key] = { cerrado: false, tramos: [{ desde: prev.desde, hasta: prev.hasta }] };
+    } else {
+      const p1 = D.local.horariosSemana[key]?.tramos?.[0] || { desde: "13:00", hasta: "16:00" };
+      const p2 = D.local.horariosSemana[key]?.tramos?.[1] || { desde: "19:30", hasta: "00:00" };
+      D.local.horariosSemana[key] = {
+        cerrado: false,
+        tramos: [{ desde: p1.desde, hasta: p1.hasta }, { desde: p2.desde, hasta: p2.hasta }]
+      };
+    }
+    renderHorarios();
+    marcarPendiente();
+    return;
+  }
+  if (t.dataset.bUpload != null && t.files && t.files[0]) {
+    const bi = Number(t.dataset.bUpload);
+    try {
+      const url = await subirImagenOptimizada(t.files[0], 1280, 0.85);
+      if (url) {
+        D.banners[bi].img = url;
+        renderBanners();
+      }
+    } catch (err) {
+      msg(err.message || "Error al procesar la imagen", false);
+    }
+    return;
+  }
+  if (t.dataset.itUploadC != null && t.files && t.files[0]) {
+    const ci = Number(t.dataset.itUploadC);
+    const ii = Number(t.dataset.itUploadI);
+    try {
+      const url = await subirImagenOptimizada(t.files[0], 800, 0.82);
+      if (url) {
+        D.categorias[ci].items[ii].foto = url;
+        renderCarta();
+      }
+    } catch (err) {
+      msg(err.message || "Error al procesar la foto", false);
+    }
+    return;
+  }
+  if (t.dataset.bIdx != null && t.tagName === "SELECT") {
+    D.banners[Number(t.dataset.bIdx)][t.dataset.bF] = t.value;
     marcarPendiente();
     return;
   }
@@ -452,6 +770,41 @@ document.addEventListener("click", async e => {
   if (!b) return;
   const a = b.dataset.a;
 
+  // Acciones de banners
+  if (a === "togBanner") {
+    const bi = Number(b.dataset.b);
+    D.banners[bi].activo = !D.banners[bi].activo;
+    renderBanners();
+    marcarPendiente();
+    return;
+  }
+  if (a === "upBanner" || a === "dnBanner") {
+    const bi = Number(b.dataset.b);
+    const dest = a === "upBanner" ? bi - 1 : bi + 1;
+    if (dest < 0 || dest >= D.banners.length) return;
+    [D.banners[bi], D.banners[dest]] = [D.banners[dest], D.banners[bi]];
+    renderBanners();
+    marcarPendiente();
+    return;
+  }
+  if (a === "delBanner") {
+    const bi = Number(b.dataset.b);
+    if (!confirm("¿Borrar este banner?")) return;
+    D.banners.splice(bi, 1);
+    renderBanners();
+    marcarPendiente();
+    return;
+  }
+
+  // Acciones de foto de plato
+  if (a === "delFotoIt") {
+    const c = D.categorias[Number(b.dataset.c)];
+    c.items[Number(b.dataset.i)].foto = "";
+    renderCarta();
+    marcarPendiente();
+    return;
+  }
+
   if (a === "foldCat") {
     const id = b.dataset.id;
     if (abiertasPanel.has(id)) abiertasPanel.delete(id);
@@ -467,6 +820,7 @@ document.addEventListener("click", async e => {
     [D.categorias[ci], D.categorias[dest]] = [D.categorias[dest], D.categorias[ci]];
     renderCarta();
     renderFunc();
+    renderBanners();
     marcarPendiente();
     return;
   }
@@ -487,6 +841,7 @@ document.addEventListener("click", async e => {
     D.categorias.splice(ci, 1);
     renderCarta();
     renderFunc();
+    renderBanners();
     marcarPendiente();
     return;
   }
@@ -494,8 +849,8 @@ document.addEventListener("click", async e => {
   if (a === "addIt") {
     const c = D.categorias[Number(b.dataset.c)];
     c.items.push(c.tipo === "pizza"
-      ? { n: "Nuevo plato", m: 0, f: 0, d: "", oculto: false, agotadoHoy: false, etiquetas: [] }
-      : { n: "Nuevo plato", p: 0, d: "", oculto: false, agotadoHoy: false, etiquetas: [] });
+      ? { n: "Nuevo plato", m: null, f: null, d: "", oculto: false, agotadoHoy: false, etiquetas: [], foto: "" }
+      : { n: "Nuevo plato", p: null, d: "", oculto: false, agotadoHoy: false, etiquetas: [], foto: "" });
     abiertasPanel.add(c.id);
     renderCarta();
     marcarPendiente();
@@ -595,6 +950,18 @@ document.addEventListener("click", async e => {
   }
 });
 
+$("#btnAddBanner").onclick = () => {
+  D.banners.push({
+    id: "banner-" + Date.now(),
+    img: "",
+    alt: "",
+    categoriaId: "",
+    activo: true
+  });
+  renderBanners();
+  marcarPendiente();
+};
+
 $("#plegarTodas").onclick = () => { abiertasPanel.clear(); renderCarta(); };
 $("#desplegarTodas").onclick = () => { D.categorias.forEach(c => abiertasPanel.add(c.id)); renderCarta(); };
 
@@ -603,6 +970,7 @@ $("#addCat").onclick = () => {
   D.categorias.push({ id, t: "Nueva categoría", tipo: "simple", oculto: false, items: [] });
   abiertasPanel.add(id);
   renderCarta();
+  renderBanners();
   marcarPendiente();
 };
 
@@ -629,6 +997,7 @@ $("#btnAddAuto").onclick = () => {
   $("#autoNombre").value = "";
   renderFunc();
   renderCarta();
+  renderBanners();
   marcarPendiente();
   msg("Categoría automática añadida al principio (pulsa Guardar cambios)", false);
 };
@@ -701,6 +1070,7 @@ async function abrir() {
 }
 
 function salir() {
+  localStorage.removeItem("tk");
   sessionStorage.removeItem("tk");
   $("#ed").hidden = true;
   $("#login").hidden = false;
@@ -711,18 +1081,25 @@ $("#salir").onclick = salir;
 $("#fl").onsubmit = async e => {
   e.preventDefault();
   $("#err").textContent = "";
+  const mantener = !!($("#chkMantener") && $("#chkMantener").checked);
   try {
     const r = await fetch(API + "/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ usuario: $("#u").value.trim(), password: $("#pw").value })
+      body: JSON.stringify({ usuario: $("#u").value.trim(), password: $("#pw").value, mantener })
     });
     const j = await r.json();
     if (!r.ok) {
       $("#err").textContent = j.error + (j.restantes != null ? " Intentos restantes: " + j.restantes : "");
       return;
     }
-    sessionStorage.setItem("tk", j.token);
+    if (mantener) {
+      localStorage.setItem("tk", j.token);
+      sessionStorage.removeItem("tk");
+    } else {
+      sessionStorage.setItem("tk", j.token);
+      localStorage.removeItem("tk");
+    }
     $("#pw").value = "";
     abrir();
   } catch (x) {

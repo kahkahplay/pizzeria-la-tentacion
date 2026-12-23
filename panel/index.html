@@ -21,9 +21,17 @@
 
   <section id="login" class="caja login-caja">
     <h1>Acceso del negocio</h1>
-    <form id="fl">
-      <label>Usuario<input id="u" autocomplete="username" required></label>
-      <label>Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+    <form id="fl" action="#" method="post" autocomplete="on">
+      <label>Usuario
+        <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label>Contraseña
+        <input id="pw" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="chk-login">
+        <input id="chkMantener" type="checkbox" checked>
+        <span>Mantener sesión iniciada (30 días)</span>
+      </label>
       <button class="pri" type="submit">Entrar</button>
       <p id="err" class="err"></p>
     </form>
@@ -33,7 +41,8 @@
     <div class="sticky-bar">
       <nav class="nav-tabs" aria-label="Secciones del panel">
         <button type="button" class="ntab on" data-tab="carta">🍕 Carta</button>
-        <button type="button" class="ntab" data-tab="local">🏪 Información local</button>
+        <button type="button" class="ntab" data-tab="banners">🖼️ Banners</button>
+        <button type="button" class="ntab" data-tab="local">🏪 Local y horarios</button>
         <button type="button" class="ntab" data-tab="func">⚙️ Funcionalidades</button>
         <button type="button" class="ntab" data-tab="guardados">💾 Guardados</button>
       </nav>
@@ -58,7 +67,19 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 2: INFORMACIÓN LOCAL + CERRADO HOY + QR -->
+    <!-- PESTAÑA 2: BANNERS -->
+    <section id="tab-banners" class="tab-panel" hidden>
+      <div class="caja">
+        <h2>Banners promocionales (slider superior 16:7)</h2>
+        <p class="ayuda">Aparecen debajo de la cabecera y encima del buscador. Si solo hay 1 activo se muestra fijo; si no hay ninguno activo, no ocupa espacio. Puedes subir una imagen o pegar una ruta/URL.</p>
+        <div id="listaBanners" class="banner-list"></div>
+        <div style="margin-top:10px">
+          <button id="btnAddBanner" type="button" class="sec">+ Añadir banner</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: INFORMACIÓN LOCAL + HORARIOS + REDES + CERRADO HOY + QR -->
     <section id="tab-local" class="tab-panel" hidden>
       <div class="caja caja-cerrado">
         <h2>Cerrado hoy / Vacaciones</h2>
@@ -74,7 +95,20 @@
       </div>
 
       <div class="caja">
-        <h2>Datos del local y horario habitual</h2>
+        <h2>Horarios de apertura</h2>
+        <p class="ayuda">Configura cada día como <b>Cerrado</b>, <b>Turno único</b> o <b>Turno partido</b> (mediodía y noche). La web calcula automáticamente si el local está «Abierto ahora» en hora de España.</p>
+        <div id="horariosEditor" class="hor-list"></div>
+        <p class="hor-resumen">Resumen en la carta: <b id="horResumen"></b></p>
+      </div>
+
+      <div class="caja">
+        <h2>Redes sociales</h2>
+        <p class="ayuda">Solo se mostrarán en la web las redes que tengan enlace. Deja vacío lo que no uses.</p>
+        <div id="redesEditor" class="grid"></div>
+      </div>
+
+      <div class="caja">
+        <h2>Datos del local</h2>
         <div id="local" class="grid"></div>
       </div>
 
@@ -99,7 +133,7 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: FUNCIONALIDADES / PREFERENCIAS -->
+    <!-- PESTAÑA 4: FUNCIONALIDADES / PREFERENCIAS -->
     <section id="tab-func" class="tab-panel" hidden>
       <div class="caja">
         <h2>Preferencias de la carta pública</h2>
@@ -108,7 +142,7 @@
           <span class="switch-ui"></span>
           <span class="switch-txt">Categorías desplegables en la carta pública (acordeón)</span>
         </label>
-        <p class="ayuda">Cuando está activo, las categorías se pliegan y despliegan al tocarlas. Si está desactivado, se muestran todas abiertas.</p>
+        <p class="ayuda">Cuando está activo, todas las categorías (incluida la primera) se pliegan y despliegan al tocarlas. Si está desactivado, se muestran todas abiertas.</p>
       </div>
 
       <div class="caja">
@@ -134,7 +168,7 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 4: GUARDADOS -->
+    <!-- PESTAÑA 5: GUARDADOS -->
     <section id="tab-guardados" class="tab-panel" hidden>
       <div class="caja">
         <h2>Guardar copia de la carta</h2>
@@ -152,7 +186,7 @@
       </div>
     </section>
 
-    <p class="firma">KK Digital Studio · v1.1.0</p>
+    <p class="firma"><a href="https://kkdigitalstudio.pages.dev/" target="_blank" rel="noopener noreferrer">KK Digital Studio</a> · v1.2.0</p>
   </main>
 
   <script src="qrcode.min.js"></script>

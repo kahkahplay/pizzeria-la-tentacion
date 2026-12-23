@@ -43,6 +43,8 @@
     </div>
   </header>
 
+  <section id="bannerSlider" class="banner-wrap" aria-label="Promociones destacadas" hidden></section>
+
   <nav class="filtros" aria-label="Filtros y categorías de la carta">
     <div class="filtros-in">
       <input id="q" type="search" placeholder="Buscar plato o ingrediente…" aria-label="Buscar en la carta">
@@ -65,6 +67,7 @@
     <p id="horario"></p>
     <p id="direccion"></p>
     <p>📞 <b id="tel"></b> · Acepta tarjeta</p>
+    <div id="redesInfo" class="redes" hidden></div>
     <div class="fila">
       <a id="mapa" class="btn btn-borde" target="_blank" rel="noopener">📍 Cómo llegar</a>
       <button class="btn btn-rojo" data-pedido>Hacer pedido</button>
@@ -73,7 +76,8 @@
 
   <footer>
     <p>© Pizzería La Tentación · Puerto Lumbreras</p>
-    <p class="firma">Demo web · KK Digital Studio · v1.1.0</p>
+    <div id="redesFooter" class="redes redes-footer" hidden></div>
+    <p class="firma">Demo web · <a href="https://kkdigitalstudio.pages.dev/" target="_blank" rel="noopener noreferrer">KK Digital Studio</a> · v1.2.0</p>
   </footer>
 
   <div class="barra">
@@ -88,6 +92,15 @@
       <p>Para llevar o a domicilio</p>
       <a id="opLlamar" class="btn btn-osc grande" data-llamar>📞 Llamar · <span data-k="telefono"></span></a>
       <a id="opWa" class="btn btn-wa grande" data-wa target="_blank" rel="noopener">💬 Pedir por WhatsApp</a>
+    </div>
+  </div>
+
+  <div id="modalFoto" class="modal modal-foto" hidden>
+    <div class="hoja hoja-foto" role="dialog" aria-modal="true" aria-labelledby="mfTitulo">
+      <button class="cerrar" type="button" aria-label="Cerrar">×</button>
+      <img id="mfImg" src="" alt="">
+      <h3 id="mfTitulo"></h3>
+      <p id="mfDesc"></p>
     </div>
   </div>
 
