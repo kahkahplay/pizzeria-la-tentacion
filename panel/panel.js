@@ -118,7 +118,7 @@ function sincronizarHorarioResumen() {
 function resolverImgPreview(url) {
   const s = String(url || "").trim();
   if (!s) return "";
-  if (/^(https?:|data:|/)/i.test(s)) return s;
+  if (/^(https?:|data:|\/)/i.test(s)) return s;
   return "../" + s;
 }
 
