@@ -79,7 +79,7 @@ function construirHorariosDesdeLegacy(L) {
 }
 
 function aMinutos(hhmm, esCierre) {
-  const m = String(hhmm || "").match(/^(d{1,2}):(d{2})$/);
+  const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return null;
   let h = Number(m[1]), min = Number(m[2]);
   if (h === 24 && min === 0) return 1440;
