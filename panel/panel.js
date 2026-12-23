@@ -1,5 +1,5 @@
 const API = "https://pizzeria-la-tentacion-api.kk-digital-studio.workers.dev";
-const PUBLIC_URL = "https://kahkahplay.github.io/pizzeria-la-tentacion/";
+const PUBLIC_URL = "https://pizzeria-la-tentacion.pages.dev/";
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
